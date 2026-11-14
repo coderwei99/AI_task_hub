@@ -6,6 +6,7 @@ const project: Project = {
   id: 'p1',
   name: 'AI Task Hub',
   icon: '💬',
+  color: 'gray',
   description: '需求打磨与任务管理工作台',
   techStack: 'Vue 2 + Element UI',
   constraints: '统一组合式 API',
