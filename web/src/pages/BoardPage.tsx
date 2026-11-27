@@ -98,7 +98,7 @@ export default function BoardPage() {
   return (
     <div className="flex h-full flex-col p-4 md:p-6">
       <div className="mb-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <ProjectIcon icon={project.icon} color={project.color} />
@@ -106,16 +106,14 @@ export default function BoardPage() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-7"
+                className="size-7 shrink-0"
                 onClick={() => setEditOpen(true)}
               >
                 <Pencil />
               </Button>
             </div>
             {project.description && (
-              <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
-                {project.description}
-              </p>
+              <p className="mt-1 truncate text-sm text-muted-foreground">{project.description}</p>
             )}
             <p className="mt-1 text-xs text-muted-foreground">
               {t('board.summary', {
