@@ -61,7 +61,13 @@ test('生成、确认、对比与导出需求，模型断流后继续编辑和�
       await page.locator('#todo-title').fill('交付测试需求');
       await page.locator('#todo-desc').fill('验证需求打磨流程');
       await page.getByRole('dialog').getByRole('button', { name: '创建', exact: true }).click();
-      await page.getByText('交付测试需求', { exact: true }).click();
+      await expect(page.getByText(original, { exact: true })).toBeVisible();
+      await expect(page.getByText('验证需求打磨流程', { exact: true })).toHaveCount(1);
+      expect(calls).toBe(1);
+      await page.reload();
+      await expect(page.getByText(original, { exact: true })).toBeVisible();
+      await expect(page.getByText('验证需求打磨流程', { exact: true })).toHaveCount(1);
+      expect(calls).toBe(1);
 
       const input = page.getByPlaceholder('继续补充需求', { exact: false });
       const send = page.getByRole('button', { name: '发送', exact: true });
@@ -84,7 +90,7 @@ test('生成、确认、对比与导出需求，模型断流后继续编辑和�
           );
           expect(prevented).toBe(false);
           await expect(input).toHaveValue('nihao');
-          expect(calls).toBe(0);
+          expect(calls).toBe(1);
         };
         await input.dispatchEvent('compositionstart', { data: 'nihao' });
         // Composition events protect browsers that omit KeyboardEvent.isComposing.
@@ -95,15 +101,10 @@ test('生成、确认、对比与导出需求，模型断流后继续编辑和�
         await imeEnter(false, 229);
         await input.press('Shift+Enter');
         await expect(input).toHaveValue('nihao\n');
-        expect(calls).toBe(0);
+        expect(calls).toBe(1);
       });
-      await input.fill('请整理验收标准');
-      await input.press('Enter');
-      await expect(page.getByText(original, { exact: true })).toBeVisible();
-      expect(calls).toBe(1);
-
       await input.fill('请补充一条约束');
-      await send.click();
+      await input.press('Enter');
       await expect(input).toHaveValue('请补充一条约束');
       await expect(page.getByText(original, { exact: true })).toBeVisible();
       await page.getByRole('button', { name: '编辑文档' }).click();

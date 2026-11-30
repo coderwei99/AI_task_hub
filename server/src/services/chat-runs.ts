@@ -43,7 +43,12 @@ export function getChatRun(todoId: string): ChatRun | null {
   );
 }
 
-export function startChatRun(todoId: string, content: string, locale: Locale): ChatRun {
+export function startChatRun(
+  todoId: string,
+  content: string,
+  locale: Locale,
+  userMessageId = nanoid(),
+): ChatRun {
   getTodoOrThrow(todoId);
   const cfg = readSettings();
   if (!isAiConfigured(cfg)) throw badRequest('aiNotConfigured');
@@ -53,7 +58,7 @@ export function startChatRun(todoId: string, content: string, locale: Locale): C
   const snapshot: ChatRun = {
     id: nanoid(),
     todoId,
-    userMessageId: nanoid(),
+    userMessageId,
     userContent: content,
     status: 'running',
     text: '',

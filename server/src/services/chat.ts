@@ -42,7 +42,15 @@ export async function runChatTurn(opts: ChatTurnOptions): Promise<ChatDoneEvent>
       content,
       createdAt: Date.now(),
     };
-    tx.insert(messages).values(userMessage).run();
+    const existing = tx.select().from(messages).where(eq(messages.id, userMessage.id)).get();
+    if (existing) {
+      // A newly created Todo already contains its original description as the first message.
+      if (existing.todoId !== todoId || existing.role !== 'user' || existing.content !== content) {
+        throw new LocalizedError('invalidParams');
+      }
+    } else {
+      tx.insert(messages).values(userMessage).run();
+    }
 
     const nextStatus = nextRequirementStatus(todo.requirementStatus, 'user_message');
     if (nextStatus !== todo.requirementStatus) {

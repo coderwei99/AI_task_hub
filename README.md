@@ -40,6 +40,8 @@ The server stores the key in plaintext in the local SQLite database. The setting
 
 ## Requirements workflow
 
+Creating a task saves its original description as the first user message. If an AI provider is configured, the server immediately starts the first analysis using that message. Without a configured provider, the task and first message are still saved.
+
 A requirement can move from **Pending** to **Refining** to **AI ready**. Only you can confirm it. You can also confirm a nonempty draft before the AI considers it ready, once generation has stopped. Editing a confirmed document requires confirmation again. Continuing the conversation on a confirmed requirement moves it back to **Refining**.
 
 The full chat history stays in SQLite. Model requests include project context, the current document, the latest user turn, and recent history within the configured budget. Both normal and repair requests keep up to eight user turns by default, including the current turn. The input budget is estimated at about 24,000 tokens from UTF-8 byte counts. The output limit is 4,096 tokens. Required context can exceed the estimated input budget. See the defaults in [context.ts](server/src/ai/context.ts).

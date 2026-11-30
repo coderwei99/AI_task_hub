@@ -13,7 +13,7 @@ import { rmSync } from 'node:fs';
 import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { Hono } from 'hono';
-import { DOC_DELIMITER, SUFFICIENT_YES, type ChatRun } from '@ai-task-hub/shared';
+import { DOC_DELIMITER, SUFFICIENT_YES, type ChatRun, type Todo } from '@ai-task-hub/shared';
 import { db, runMigrations } from '../db';
 import { chatRuns, messages, projects, todos } from '../db/schema';
 import { ApiError } from '../lib/errors';
@@ -23,7 +23,7 @@ import { writeSettings } from '../services/settings';
 import { confirmTodo } from '../services/todos';
 import { chatRoutes } from './chat';
 import { projectRoutes } from './projects';
-import { todoRoutes } from './todos';
+import { projectTodoRoutes, todoRoutes } from './todos';
 
 interface Upstream {
   signal: AbortSignal;
@@ -41,6 +41,7 @@ app.onError((error, c) => {
 app.route('/todos', chatRoutes);
 app.route('/todos', todoRoutes);
 app.route('/projects', projectRoutes);
+app.route('/projects', projectTodoRoutes);
 
 beforeAll(() => {
   runMigrations();
@@ -52,6 +53,7 @@ afterEach(async () => {
     if (activeChats.has(id)) await stopChatRun(id, getChatRun(id)!.id);
   }
   upstreams.length = 0;
+  writeSettings({ baseUrl: 'https://model.test/v1', apiKey: 'secret-test-key', model: 'mock' });
   vi.unstubAllGlobals();
 });
 
@@ -62,7 +64,7 @@ afterAll(() => {
 
 function seed() {
   const projectId = nanoid();
-  db.insert(projects).values({ id: projectId, name: '后台生成测试' }).run();
+  db.insert(projects).values({ id: projectId, name: '后台生成测试', todoSeq: 1 }).run();
   const id = nanoid();
   db.insert(todos)
     .values({
@@ -136,6 +138,83 @@ async function terminal(id: string, status: ChatRun['status']) {
 }
 
 describe('server-owned chat runs', () => {
+  it('creating a Todo starts one background turn using the saved original description', async () => {
+    mockModel();
+    const { projectId } = seed();
+    const response = await app.request(`/projects/${projectId}/todos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: '自动开始',
+        originalDescription: '  第一条原始描述  ',
+        requirementDoc: '# 导入草稿',
+      }),
+    });
+    expect(response.status).toBe(201);
+    const todo = (await response.json()) as Todo;
+    ids.push(todo.id);
+    expect(todo.requirementStatus).toBe('polishing');
+    expect(history(todo.id)).toHaveLength(1);
+    expect(history(todo.id)[0]).toMatchObject({ role: 'user', content: '第一条原始描述' });
+    expect(getChatRun(todo.id)).toMatchObject({
+      status: 'running',
+      userMessageId: history(todo.id)[0].id,
+      userContent: '第一条原始描述',
+    });
+    expect(upstreams).toHaveLength(1);
+    const requestBody = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string);
+    expect(requestBody.messages.filter((m: { role: string }) => m.role === 'user')).toEqual([
+      { role: 'user', content: '第一条原始描述' },
+    ]);
+    expect(requestBody.messages[0].content).toContain('# 导入草稿');
+    upstreams[0].emit('首轮分析');
+    upstreams[0].finish();
+    await terminal(todo.id, 'completed');
+    for (let i = 0; i < 2; i++) {
+      expect((await app.request(`/todos/${todo.id}`)).status).toBe(200);
+      expect((await app.request(`/todos/${todo.id}/chat`)).status).toBe(200);
+    }
+    expect(history(todo.id)).toHaveLength(2);
+    expect(history(todo.id).filter((m) => m.role === 'user')).toHaveLength(1);
+    expect(upstreams).toHaveLength(1);
+  });
+
+  it('creating without configured AI saves the first message and keeps the Todo available', async () => {
+    mockModel();
+    writeSettings({ baseUrl: '', apiKey: '', model: '' });
+    const { projectId } = seed();
+    const response = await app.request(`/projects/${projectId}/todos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: '暂未配置', originalDescription: '保留原始想法' }),
+    });
+    expect(response.status).toBe(201);
+    const todo = (await response.json()) as Todo;
+    expect(todo.requirementStatus).toBe('pending');
+    expect(history(todo.id)).toMatchObject([{ role: 'user', content: '保留原始想法' }]);
+    expect(getChatRun(todo.id)).toBeNull();
+    expect(upstreams).toHaveLength(0);
+  });
+
+  it('failure of the automatic first turn preserves the created Todo and original message', async () => {
+    mockModel();
+    const { projectId } = seed();
+    const response = await app.request(`/projects/${projectId}/todos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: '首轮失败', originalDescription: '不要丢失的想法' }),
+    });
+    expect(response.status).toBe(201);
+    const todo = (await response.json()) as Todo;
+    ids.push(todo.id);
+    upstreams[0].fail();
+    await terminal(todo.id, 'failed');
+    expect((await app.request(`/todos/${todo.id}`)).status).toBe(200);
+    expect(history(todo.id)).toMatchObject([{ role: 'user', content: '不要丢失的想法' }]);
+    const retry = await start(todo.id);
+    await stopChatRun(todo.id, retry.id);
+  });
+
   it('request abort and SSE unsubscribe do not cancel generation; reconnect returns a full snapshot', async () => {
     mockModel();
     const { id } = seed();

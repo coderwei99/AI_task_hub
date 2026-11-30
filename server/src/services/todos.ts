@@ -8,7 +8,7 @@ import {
   type UpdateTodoInput,
 } from '@ai-task-hub/shared';
 import { db } from '../db';
-import { projects, todos } from '../db/schema';
+import { messages, projects, todos } from '../db/schema';
 import { conflict, notFound } from '../lib/errors';
 import { logActivity } from './activities';
 import { activeChats } from './active-chats';
@@ -46,6 +46,15 @@ export function createTodo(projectId: string, input: CreateTodoInput): Todo {
       updatedAt: now,
     };
     tx.insert(todos).values(todo).run();
+    tx.insert(messages)
+      .values({
+        id: nanoid(),
+        todoId: todo.id,
+        role: 'user',
+        content: todo.originalDescription,
+        createdAt: now,
+      })
+      .run();
     logActivity(todo.id, 'todo_created', {}, tx);
     if (todo.requirementDoc) {
       logActivity(

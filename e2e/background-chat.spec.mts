@@ -53,17 +53,6 @@ for (const viewport of [
         const address = model.address();
         if (!address || typeof address === 'string') throw new Error('Missing model address');
         await withServer(dataDir, async (url: string) => {
-          expect(
-            (
-              await page.request.put(`${url}/api/settings`, {
-                data: {
-                  baseUrl: `http://127.0.0.1:${address.port}/v1`,
-                  apiKey: 'test-key',
-                  model: 'mock',
-                },
-              })
-            ).ok(),
-          ).toBe(true);
           const project = await (
             await page.request.post(`${url}/api/projects`, { data: { name: '后台生成项目' } })
           ).json();
@@ -76,6 +65,17 @@ for (const viewport of [
               ).json(),
             ),
           );
+          expect(
+            (
+              await page.request.put(`${url}/api/settings`, {
+                data: {
+                  baseUrl: `http://127.0.0.1:${address.port}/v1`,
+                  apiKey: 'test-key',
+                  model: 'mock',
+                },
+              })
+            ).ok(),
+          ).toBe(true);
           const taskUrl = (id: string) => `${url}/projects/${project.id}/todos/${id}`;
           const input = page.getByPlaceholder('继续补充需求', { exact: false });
           const send = page.getByRole('button', { name: '发送', exact: true });

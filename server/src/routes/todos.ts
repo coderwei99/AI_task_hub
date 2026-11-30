@@ -8,6 +8,9 @@ import { exportTodoMarkdown } from '../services/export';
 import { documentVersions, restoreDocument } from '../services/versions';
 import { confirmTodo, createTodo, getTodoOrThrow, patchTodo } from '../services/todos';
 import { activeChats } from '../services/active-chats';
+import { requestLocale } from '../lib/errors';
+import { startChatRun } from '../services/chat-runs';
+import { isAiConfigured } from '../services/settings';
 
 export const projectTodoRoutes = new Hono();
 
@@ -24,7 +27,11 @@ projectTodoRoutes.get('/:projectId/todos', (c) => {
 projectTodoRoutes.post('/:projectId/todos', async (c) => {
   const input = await parseBody(c, createTodoSchema);
   const todo = createTodo(c.req.param('projectId'), input);
-  return c.json(todo, 201);
+  if (isAiConfigured()) {
+    const initialMessage = db.select().from(messages).where(eq(messages.todoId, todo.id)).get()!;
+    startChatRun(todo.id, todo.originalDescription, requestLocale(c), initialMessage.id);
+  }
+  return c.json(getTodoOrThrow(todo.id), 201);
 });
 
 export const todoRoutes = new Hono();
