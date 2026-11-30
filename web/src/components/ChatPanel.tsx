@@ -36,6 +36,7 @@ export function ChatPanel({ todo, onConfirm, chat }: ChatPanelProps) {
   const [input, setInput] = useState('');
   const [pendingUser, setPendingUser] = useState<string | null>(null);
   const sendingRef = useRef(false);
+  const composingRef = useRef(false);
   const submittedRun = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { run, busy: streaming } = chat;
@@ -138,7 +139,21 @@ export function ChatPanel({ todo, onConfirm, chat }: ChatPanelProps) {
             <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onCompositionStart={() => {
+                composingRef.current = true;
+              }}
+              onCompositionEnd={() => {
+                composingRef.current = false;
+              }}
               onKeyDown={(e) => {
+                // Let the IME confirm candidates/pinyin. Safari may report isComposing=false
+                // for the confirming Enter, but still identifies it with keyCode 229.
+                if (
+                  composingRef.current ||
+                  e.nativeEvent.isComposing ||
+                  e.nativeEvent.keyCode === 229
+                )
+                  return;
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
                   send();

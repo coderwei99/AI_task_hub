@@ -65,9 +65,42 @@ test('生成、确认、对比与导出需求，模型断流后继续编辑和�
 
       const input = page.getByPlaceholder('继续补充需求', { exact: false });
       const send = page.getByRole('button', { name: '发送', exact: true });
+      await test.step('输入法确认回车交给输入法，普通回车发送，Shift+Enter 换行', async () => {
+        await input.fill('nihao');
+        const imeEnter = async (isComposing: boolean, keyCode = 13) => {
+          const prevented = await input.evaluate(
+            (element, init) => {
+              const event = new KeyboardEvent('keydown', {
+                key: 'Enter',
+                code: 'Enter',
+                bubbles: true,
+                cancelable: true,
+                ...init,
+              });
+              element.dispatchEvent(event);
+              return event.defaultPrevented;
+            },
+            { isComposing, keyCode },
+          );
+          expect(prevented).toBe(false);
+          await expect(input).toHaveValue('nihao');
+          expect(calls).toBe(0);
+        };
+        await input.dispatchEvent('compositionstart', { data: 'nihao' });
+        // Composition events protect browsers that omit KeyboardEvent.isComposing.
+        await imeEnter(false);
+        await input.dispatchEvent('compositionend', { data: 'nihao' });
+        await imeEnter(true);
+        // Safari can end composition before dispatching its confirming keydown.
+        await imeEnter(false, 229);
+        await input.press('Shift+Enter');
+        await expect(input).toHaveValue('nihao\n');
+        expect(calls).toBe(0);
+      });
       await input.fill('请整理验收标准');
-      await send.click();
+      await input.press('Enter');
       await expect(page.getByText(original, { exact: true })).toBeVisible();
+      expect(calls).toBe(1);
 
       await input.fill('请补充一条约束');
       await send.click();
