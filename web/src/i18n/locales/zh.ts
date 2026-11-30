@@ -192,6 +192,7 @@ export const zh = {
     organizing: '正在整理需求文档…',
     placeholder: '继续补充需求或回答 AI 的问题…（Enter 发送，Shift+Enter 换行）',
     stop: '停止',
+    stopped: '已停止生成',
     send: '发送',
     notConfigured: '请先在设置中配置 AI 模型',
     goConfigure: '去配置',

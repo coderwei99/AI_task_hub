@@ -19,6 +19,7 @@ import {
   useTodo,
   useUpdateTodo,
 } from '@/api/hooks';
+import { useChatRun } from '@/api/useChatRun';
 import { ApiClientError } from '@/api/client';
 import { ActivityTimeline } from '@/components/ActivityTimeline';
 import { ChatPanel } from '@/components/ChatPanel';
@@ -80,7 +81,8 @@ export default function TodoDetailPage() {
   const [titleDraft, setTitleDraft] = useState('');
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [generating, setGenerating] = useState(false);
+  const chat = useChatRun(todoId);
+  const generating = chat.busy;
 
   function startEditTitle() {
     if (!todo) return;
@@ -284,7 +286,7 @@ export default function TodoDetailPage() {
             </TabsList>
           </div>
           <TabsContent value="chat" className="flex min-h-0 flex-1 flex-col">
-            <ChatPanel todo={todo} onConfirm={handleConfirm} onGeneratingChange={setGenerating} />
+            <ChatPanel key={todo.id} todo={todo} onConfirm={handleConfirm} chat={chat} />
           </TabsContent>
           <TabsContent value="doc" className="flex min-h-0 flex-1 flex-col">
             <RequirementDocPanel todo={todo} activities={activities ?? []} />
@@ -300,7 +302,7 @@ export default function TodoDetailPage() {
         </Tabs>
       ) : (
         <div className="flex min-h-0 flex-1">
-          <ChatPanel todo={todo} onConfirm={handleConfirm} onGeneratingChange={setGenerating} />
+          <ChatPanel key={todo.id} todo={todo} onConfirm={handleConfirm} chat={chat} />
 
           <div className="flex w-[45%] min-w-0 flex-col">
             <Tabs defaultValue="doc" className="flex min-h-0 flex-1 flex-col gap-0">

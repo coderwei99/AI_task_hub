@@ -1,12 +1,11 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
 import { Check, Loader2, Send, Settings2, Sparkles, Square } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { DOC_DELIMITER, type RequirementStatus, type Todo } from '@ai-task-hub/shared';
-import { streamChat } from '@/api/chat';
-import { queryKeys, useMessages, useSettings } from '@/api/hooks';
+import type { ChatRunController } from '@/api/useChatRun';
+import { useMessages, useSettings } from '@/api/hooks';
 import { Markdown } from '@/components/Markdown';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -27,129 +26,71 @@ function splitChatStream(text: string): { body: string; docPhase: boolean } {
 interface ChatPanelProps {
   todo: Todo;
   onConfirm: () => void;
-  onGeneratingChange: (value: boolean) => void;
+  chat: ChatRunController;
 }
 
-export function ChatPanel({ todo, onConfirm, onGeneratingChange }: ChatPanelProps) {
+export function ChatPanel({ todo, onConfirm, chat }: ChatPanelProps) {
   const { t } = useTranslation();
   const { data: messages } = useMessages(todo.id);
   const { data: settings } = useSettings();
-  const qc = useQueryClient();
-
   const [input, setInput] = useState('');
-  const [streaming, setStreaming] = useState(false);
-  const [streamText, setStreamText] = useState('');
   const [pendingUser, setPendingUser] = useState<string | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const streamBuffer = useRef('');
-  const streamTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const sendingRef = useRef(false);
+  const submittedRun = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { run, busy: streaming } = chat;
+  const streamText = run?.text ?? '';
 
   const configured = settings
     ? Boolean(settings.baseUrl && settings.hasApiKey && settings.model)
     : true;
   const list = messages ?? [];
   const { body: displayText, docPhase } = splitChatStream(streamText);
-  const empty = list.length === 0 && !pendingUser && !streaming;
+  const empty = list.length === 0 && !pendingUser && !run && !streaming;
 
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, streamText, pendingUser]);
 
-  useEffect(
-    () => () => {
-      abortRef.current?.abort();
-      abortRef.current = null;
-      clearTimeout(streamTimer.current);
-      streamTimer.current = undefined;
-      streamBuffer.current = '';
-    },
-    [],
-  );
   useEffect(() => {
-    onGeneratingChange(streaming);
-    return () => onGeneratingChange(false);
-  }, [streaming, onGeneratingChange]);
-
-  function refreshAfterTurn() {
-    qc.invalidateQueries({ queryKey: queryKeys.todo(todo.id) });
-    qc.invalidateQueries({ queryKey: queryKeys.activities(todo.id) });
-    qc.invalidateQueries({ queryKey: ['todos'] });
-    qc.invalidateQueries({ queryKey: ['tasks'] });
-    qc.invalidateQueries({ queryKey: ['projects'] });
-    qc.invalidateQueries({ queryKey: ['project'] });
-  }
-
-  function clearStreamBuffer() {
-    clearTimeout(streamTimer.current);
-    streamTimer.current = undefined;
-    streamBuffer.current = '';
-  }
-
-  function flushStreamBuffer() {
-    const text = streamBuffer.current;
-    clearStreamBuffer();
-    if (text) setStreamText((previous) => previous + text);
-  }
+    if (run?.status === 'failed' && submittedRun.current === run.id) {
+      setInput(run.userContent);
+      submittedRun.current = null;
+    }
+  }, [run]);
 
   async function send() {
     const content = input.trim();
-    if (!content || abortRef.current || !configured) return;
+    if (!content || sendingRef.current || streaming || !chat.ready || !configured) return;
+    sendingRef.current = true;
     setInput('');
     setPendingUser(content);
-    setStreaming(true);
-    setStreamText('');
-    const controller = new AbortController();
-    abortRef.current = controller;
     try {
-      let finishTurn: (() => Promise<void>) | undefined;
-      await streamChat(todo.id, content, {
-        signal: controller.signal,
-        onDelta: (text) => {
-          if (controller.signal.aborted) return;
-          streamBuffer.current += text;
-          streamTimer.current ??= setTimeout(flushStreamBuffer, 50);
-        },
-        onDone: (ev) => {
-          flushStreamBuffer();
-          finishTurn = async () => {
-            await qc.invalidateQueries({ queryKey: queryKeys.messages(todo.id) });
-            if (abortRef.current !== controller) return;
-            setPendingUser(null);
-            setStreamText('');
-            setStreaming(false);
-            refreshAfterTurn();
-            if (ev.parseWarning) toast.warning(t('chat.parseWarning'));
-            else if (ev.docRecovered) toast.info(t('chat.docRecovered'));
-          };
-        },
-        onError: (message) => {
-          finishTurn = async () => {
-            throw new Error(message);
-          };
-        },
-      });
-      await finishTurn?.();
+      const snapshot = await chat.start(content);
+      submittedRun.current = snapshot.id;
     } catch (e) {
-      if (abortRef.current !== controller) return;
-      clearStreamBuffer();
-      if (!controller.signal.aborted) setInput(content);
-      setStreaming(false);
-      setStreamText('');
-      setPendingUser(null);
-      if (!controller.signal.aborted)
-        toast.error(e instanceof Error ? e.message : t('chat.failed'));
-      qc.invalidateQueries({ queryKey: queryKeys.messages(todo.id) });
-      refreshAfterTurn();
+      setInput(content);
+      toast.error(e instanceof Error ? e.message : t('chat.failed'));
     } finally {
-      if (abortRef.current === controller) {
-        clearStreamBuffer();
-        setStreaming(false);
-        abortRef.current = null;
-      }
+      sendingRef.current = false;
+      setPendingUser(null);
     }
   }
+
+  async function stop() {
+    try {
+      await chat.stop();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t('chat.failed'));
+    }
+  }
+
+  const pendingContent =
+    run && !list.some((m) => m.id === run.userMessageId) ? run.userContent : pendingUser;
+  const showOutput =
+    run &&
+    (run.status !== 'completed' || !list.some((m) => m.id === run.result?.assistantMessageId));
 
   const bannerStatus: RequirementStatus = streaming ? 'polishing' : todo.requirementStatus;
 
@@ -168,16 +109,24 @@ export function ChatPanel({ todo, onConfirm, onGeneratingChange }: ChatPanelProp
             {list.map((m) => (
               <Bubble key={m.id} role={m.role} content={m.content} />
             ))}
-            {pendingUser && <Bubble role="user" content={pendingUser} />}
-            {streaming && (
+            {pendingContent && <Bubble role="user" content={pendingContent} />}
+            {(showOutput || (streaming && !run)) && (
               <Bubble
                 role="assistant"
                 content={displayText}
-                streaming
-                tail={docPhase ? t('chat.organizing') : undefined}
+                streaming={run?.status === 'running'}
+                tail={streaming && docPhase ? t('chat.organizing') : undefined}
               />
             )}
           </>
+        )}
+        {run?.status === 'failed' && (
+          <p role="alert" className="text-sm text-destructive">
+            {run.error ?? t('chat.failed')}
+          </p>
+        )}
+        {run?.status === 'cancelled' && (
+          <p className="text-sm text-muted-foreground">{t('chat.stopped')}</p>
         )}
       </div>
 
@@ -195,17 +144,22 @@ export function ChatPanel({ todo, onConfirm, onGeneratingChange }: ChatPanelProp
                   send();
                 }
               }}
-              disabled={streaming}
+              disabled={streaming || !chat.ready}
               placeholder={t('chat.placeholder')}
               className="max-h-40 min-h-[44px] flex-1 resize-none"
               rows={1}
             />
             {streaming ? (
-              <Button variant="outline" onClick={stop} className="shrink-0">
+              <Button
+                variant="outline"
+                onClick={stop}
+                disabled={!run || chat.starting || chat.stopping || run.status !== 'running'}
+                className="shrink-0"
+              >
                 <Square /> {t('chat.stop')}
               </Button>
             ) : (
-              <Button onClick={send} disabled={!input.trim()} className="shrink-0">
+              <Button onClick={send} disabled={!input.trim() || !chat.ready} className="shrink-0">
                 <Send /> {t('chat.send')}
               </Button>
             )}
@@ -223,11 +177,6 @@ export function ChatPanel({ todo, onConfirm, onGeneratingChange }: ChatPanelProp
       </div>
     </div>
   );
-
-  function stop() {
-    clearStreamBuffer();
-    abortRef.current?.abort();
-  }
 }
 
 const Bubble = memo(function Bubble({

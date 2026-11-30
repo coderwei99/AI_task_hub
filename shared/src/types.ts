@@ -142,6 +142,23 @@ export interface ChatDoneEvent {
   parseWarning: boolean;
 }
 
+export type ChatRunStatus = 'running' | 'completed' | 'failed' | 'cancelled';
+
+/** A versioned snapshot; replacing the text makes reconnects safe without replaying deltas. */
+export interface ChatRun {
+  id: string;
+  todoId: string;
+  userMessageId: string;
+  userContent: string;
+  status: ChatRunStatus;
+  text: string;
+  revision: number;
+  result: ChatDoneEvent | null;
+  error: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export const DOC_DELIMITER = '===REQUIREMENT_DOC===';
 export const SUFFICIENT_YES = '===SUFFICIENT: YES===';
 export const SUFFICIENT_NO = '===SUFFICIENT: NO===';

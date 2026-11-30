@@ -12,6 +12,7 @@ import { projects, todos } from '../db/schema';
 import { notFound } from '../lib/errors';
 import { parseBody } from '../lib/validate';
 import { exportProjectMarkdown } from '../services/export';
+import { activeChats } from '../services/active-chats';
 
 export const projectRoutes = new Hono();
 
@@ -75,6 +76,9 @@ projectRoutes.delete('/:id', (c) => {
   const id = c.req.param('id');
   const existing = db.select().from(projects).where(eq(projects.id, id)).get();
   if (!existing) throw notFound('projectNotFound');
+  for (const todo of db.select({ id: todos.id }).from(todos).where(eq(todos.projectId, id)).all()) {
+    activeChats.get(todo.id)?.abort();
+  }
   db.delete(projects).where(eq(projects.id, id)).run();
   return c.json({ ok: true });
 });

@@ -75,3 +75,64 @@ test('production upgrades a v1 schema and preserves existing projects', async ()
     rmSync(dataDir, { recursive: true, force: true });
   }
 });
+
+test('production marks unfinished generations interrupted on restart and preserves partial output', async () => {
+  const dataDir = mkdtempSync(join(tmpdir(), 'ath-chat-restart-'));
+  try {
+    let todoId;
+    await withServer(dataDir, async (url) => {
+      const project = await (
+        await fetch(`${url}/api/projects`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'Restart recovery' }),
+        })
+      ).json();
+      const todo = await (
+        await fetch(`${url}/api/projects/${project.id}/todos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: 'Interrupted task',
+            originalDescription: 'Resume the UI after restart',
+          }),
+        })
+      ).json();
+      todoId = todo.id;
+    });
+    const sqlite = new Database(join(dataDir, 'data.db'));
+    try {
+      sqlite
+        .prepare(
+          `INSERT INTO chat_runs
+        (id, todoId, userMessageId, userContent, status, text, revision, createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .run(
+          'interrupted-run',
+          todoId,
+          'user-message',
+          'Please continue',
+          'running',
+          'Saved partial output',
+          7,
+          1,
+          2,
+        );
+    } finally {
+      sqlite.close();
+    }
+    await withServer(dataDir, async (url) => {
+      const response = await fetch(`${url}/api/todos/${todoId}/chat`);
+      assert.equal(response.status, 200);
+      const run = await response.json();
+      assert.equal(run.status, 'failed');
+      assert.equal(run.text, 'Saved partial output');
+      assert.match(run.error, /重启/);
+      const events = await fetch(`${url}/api/todos/${todoId}/chat/${run.id}/events`);
+      assert.match(await events.text(), /"status":"failed"/);
+    });
+  } finally {
+    rmSync(dataDir, { recursive: true, force: true });
+  }
+});

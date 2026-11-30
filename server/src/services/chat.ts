@@ -20,6 +20,7 @@ const UPSTREAM_IDLE_TIMEOUT_MS = 120_000;
 export interface ChatTurnOptions {
   todoId: string;
   content: string;
+  userMessageId?: string;
   cfg: AiSettings;
   signal: AbortSignal;
   onDelta: (text: string) => void | Promise<void>;
@@ -35,7 +36,7 @@ export async function runChatTurn(opts: ChatTurnOptions): Promise<ChatDoneEvent>
 
   const history = db.transaction((tx) => {
     const userMessage: Message = {
-      id: nanoid(),
+      id: opts.userMessageId ?? nanoid(),
       todoId,
       role: 'user',
       content,

@@ -13,6 +13,7 @@ import { projectRoutes } from './routes/projects';
 import { settingsRoutes } from './routes/settings';
 import { taskRoutes } from './routes/tasks';
 import { projectTodoRoutes, todoRoutes } from './routes/todos';
+import { recoverInterruptedChats } from './services/chat-runs';
 
 const app = new Hono();
 
@@ -34,6 +35,7 @@ app.onError((err, c) => {
 });
 
 runMigrations();
+recoverInterruptedChats();
 
 app.get('/api/health', (c) => c.json({ ok: true, version: '0.1.0', db: dbPath }));
 

@@ -7,6 +7,7 @@ import { parseBody } from '../lib/validate';
 import { exportTodoMarkdown } from '../services/export';
 import { documentVersions, restoreDocument } from '../services/versions';
 import { confirmTodo, createTodo, getTodoOrThrow, patchTodo } from '../services/todos';
+import { activeChats } from '../services/active-chats';
 
 export const projectTodoRoutes = new Hono();
 
@@ -51,6 +52,7 @@ todoRoutes.get('/:id/export', (c) =>
 todoRoutes.delete('/:id', (c) => {
   const id = c.req.param('id');
   getTodoOrThrow(id);
+  activeChats.get(id)?.abort();
   db.delete(todos).where(eq(todos.id, id)).run();
   return c.json({ ok: true });
 });

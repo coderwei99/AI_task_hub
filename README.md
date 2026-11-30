@@ -46,6 +46,10 @@ The full chat history stays in SQLite. Model requests include project context, t
 
 For standard seven-section documents, the model can return only the sections that changed. A turn can also leave the document unchanged. Keep important decisions in the document so they remain available after earlier chat messages fall outside the context window.
 
+Generation runs on the server and continues when you switch tasks, refresh, or close the browser, as long as the local server keeps running. Reopening a task restores its output and generation status. Different tasks can generate concurrently; each task allows one active turn. **Stop** cancels that turn. Deleting a task or project also cancels its active generations.
+
+The latest turn's status and partial output are periodically saved to SQLite. If the server restarts, unfinished turns are marked as interrupted and their saved output is preserved. Send another message to continue; automatic resumption across server restarts is not supported.
+
 ## Data and backups
 
 Projects, tasks, conversations, activity, and settings are stored locally in `~/.ai-task-hub/data.db`. Set `AI_TASK_HUB_DATA_DIR` before starting the server to use another directory. SQLite uses write-ahead logging and may create `data.db-wal` and `data.db-shm` alongside the main file.

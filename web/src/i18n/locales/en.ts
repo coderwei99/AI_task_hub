@@ -197,6 +197,7 @@ export const en: Messages = {
     organizing: 'Organizing the requirement document…',
     placeholder: 'Add details or answer the AI… (Enter to send, Shift+Enter for newline)',
     stop: 'Stop',
+    stopped: 'Generation stopped',
     send: 'Send',
     notConfigured: 'Please configure an AI model in Settings first',
     goConfigure: 'Configure',

@@ -1,6 +1,8 @@
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import type {
   ActivityType,
+  ChatDoneEvent,
+  ChatRunStatus,
   ExecutionStatus,
   MessageRole,
   Priority,
@@ -91,4 +93,22 @@ export const activities = sqliteTable(
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
+});
+
+// Keep the latest generation per Todo, including partial output after a failure or restart.
+export const chatRuns = sqliteTable('chat_runs', {
+  id: text('id').primaryKey(),
+  todoId: text('todoId')
+    .notNull()
+    .unique()
+    .references(() => todos.id, { onDelete: 'cascade' }),
+  userMessageId: text('userMessageId').notNull(),
+  userContent: text('userContent').notNull(),
+  status: text('status').$type<ChatRunStatus>().notNull(),
+  text: text('text').notNull().default(''),
+  revision: integer('revision').notNull().default(0),
+  result: text('result', { mode: 'json' }).$type<ChatDoneEvent | null>(),
+  error: text('error'),
+  createdAt: integer('createdAt').notNull(),
+  updatedAt: integer('updatedAt').notNull(),
 });
