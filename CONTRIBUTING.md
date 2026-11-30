@@ -8,6 +8,12 @@
 - `pnpm format` 格式化仓库。
 - `pnpm lint` 检查代码质量与 React Hooks。
 
-提交前检查只处理暂存文件。提交标题使用 `类型(范围): 中文说明`，一个提交只做一件事。全仓格式化单独提交，可将其提交 SHA 写入 `.git-blame-ignore-revs`。
+提交前检查只处理暂存文件。提交信息统一使用英文，标题遵循 `type(scope): Description` 格式。类型和范围使用小写英文，说明以大写字母开头，使用简洁的祈使句描述改动，例如：
+
+- `feat(chat): Continue generation when switching conversations`
+- `fix(chat): Prevent IME confirmation from sending messages`
+- `docs(readme): Update setup instructions`
+
+一个提交只做一件事。全仓格式化单独提交，可将其提交 SHA 写入 `.git-blame-ignore-revs`。
 
 GitHub Actions 验证格式、Lint、类型、测试和构建。维护者可通过分支保护将 CI 设为合并前必需检查。
