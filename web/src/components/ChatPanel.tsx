@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Check, Loader2, Send, Settings2, Sparkles, Square } from 'lucide-react';
 import { toast } from 'sonner';
@@ -39,6 +39,7 @@ export function ChatPanel({ todo, onConfirm, chat }: ChatPanelProps) {
   const composingRef = useRef(false);
   const submittedRun = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const { run, busy: streaming } = chat;
   const streamText = run?.text ?? '';
 
@@ -48,6 +49,29 @@ export function ChatPanel({ todo, onConfirm, chat }: ChatPanelProps) {
   const list = messages ?? [];
   const { body: displayText, docPhase } = splitChatStream(streamText);
   const empty = list.length === 0 && !pendingUser && !run && !streaming;
+
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    const resize = () => {
+      // Reset before measuring so deletion and clearing can shrink the input too.
+      el.style.height = 'auto';
+      // A wrapping placeholder must not increase the height of an empty input.
+      if (!el.value) return;
+      const border = el.offsetHeight - el.clientHeight;
+      el.style.height = `${el.scrollHeight + border}px`;
+    };
+    resize();
+    let width = el.getBoundingClientRect().width;
+    const observer = new ResizeObserver(() => {
+      const nextWidth = el.getBoundingClientRect().width;
+      if (nextWidth === width) return;
+      width = nextWidth;
+      resize();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [input, configured]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -137,6 +161,7 @@ export function ChatPanel({ todo, onConfirm, chat }: ChatPanelProps) {
         {configured ? (
           <div className="flex items-end gap-2">
             <Textarea
+              ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onCompositionStart={() => {
@@ -161,7 +186,7 @@ export function ChatPanel({ todo, onConfirm, chat }: ChatPanelProps) {
               }}
               disabled={streaming || !chat.ready}
               placeholder={t('chat.placeholder')}
-              className="max-h-40 min-h-[44px] flex-1 resize-none"
+              className="field-sizing-fixed max-h-[calc(10lh+1rem+2px)] min-h-[44px] flex-1 resize-none"
               rows={1}
             />
             {streaming ? (
