@@ -6,22 +6,22 @@ import type { Project, Todo } from './types';
 const EXPORTED_AT = new Date(2026, 10, 13, 15, 0).getTime();
 
 const SEVEN_SECTION_DOC = `# 需求背景
-优化消息加载速度，提升首屏体验。
+需求文档超过 3000 字后滚动明显卡顿，影响打磨体验。
 
 ## 需求目标
-首屏可交互时间 < 500ms。
+3000 字文档滚动帧率 ≥ 55fps。
 
 ### 功能范围
-消息列表虚拟滚动。
+文档预览区按段落虚拟渲染。
 
 ## 技术约束
-Vue 2 + Element UI。
+React 19 + Vite。
 
 ## 验收标准
-- [ ] 首屏 < 500ms（本地 1000 条消息）
+- [ ] 3000 字文档滚动帧率 ≥ 55fps（本地模拟）
 
 ## 排除范围
-不做后端分页改造。
+不做协同编辑。
 
 ## 尚未解决的问题
 暂无`;
@@ -33,8 +33,8 @@ function makeProject(overrides: Partial<Project> = {}): Project {
     icon: '📁',
     color: 'gray',
     description: '需求打磨与任务管理工作台',
-    techStack: 'Vue 2 + Element UI（管理端）/ uni-app（移动端）',
-    constraints: '仅修改受影响模块；i18n 只改源文件后重新构建',
+    techStack: 'React 19 + Hono + SQLite',
+    constraints: '仅修改受影响模块；数据保持本地存储',
     todoSeq: 3,
     createdAt: 0,
     updatedAt: 0,
@@ -47,8 +47,8 @@ function makeTodo(overrides: Partial<Todo> = {}): Todo {
     id: 't1',
     projectId: 'p1',
     number: 1,
-    title: '优化消息加载速度',
-    originalDescription: '消息加载太慢',
+    title: '优化需求文档渲染性能',
+    originalDescription: '文档超过 3000 字时滚动卡顿',
     requirementDoc: SEVEN_SECTION_DOC,
     requirementStatus: 'confirmed',
     executionStatus: 'todo',
@@ -64,7 +64,7 @@ describe('renderTodoMarkdown', () => {
   it('已确认 Todo 全量输出（含项目上下文，无 ⚠ 行，标题归一化为 h2）', () => {
     const md = renderTodoMarkdown(makeTodo(), makeProject(), EXPORTED_AT);
     expect(md).toMatchSnapshot();
-    expect(md).toContain('# TASK-001 优化消息加载速度');
+    expect(md).toContain('# TASK-001 优化需求文档渲染性能');
     expect(md).toContain(
       '> 项目：AI Task Hub · 优先级：高 · 需求状态：已确认 · 导出时间：2026-11-13 15:00',
     );
@@ -100,7 +100,7 @@ describe('renderTodoMarkdown', () => {
   it('仅有技术栈 → 项目上下文只输出技术栈行', () => {
     const md = renderTodoMarkdown(makeTodo(), makeProject({ constraints: '' }), EXPORTED_AT);
     expect(md).toContain('## 项目上下文');
-    expect(md).toContain('- 技术栈：Vue 2 + Element UI（管理端）/ uni-app（移动端）');
+    expect(md).toContain('- 技术栈：React 19 + Hono + SQLite');
     expect(md).not.toContain('- 公共约束：');
   });
 
@@ -144,9 +144,9 @@ describe('renderTodoMarkdown', () => {
 describe('renderProjectMarkdown', () => {
   it('仅导出 confirmed 任务，按编号升序，七节降为 h3，--- 分隔', () => {
     const todos = [
-      makeTodo({ id: 't3', number: 3, title: '会话转接' }),
+      makeTodo({ id: 't3', number: 3, title: '任务看板筛选' }),
       makeTodo({ id: 't2', number: 2, title: '未确认任务', requirementStatus: 'ai_ready' }),
-      makeTodo({ id: 't1', number: 1, title: '优化消息加载速度' }),
+      makeTodo({ id: 't1', number: 1, title: '优化需求文档渲染性能' }),
     ];
     const md = renderProjectMarkdown(makeProject(), todos, EXPORTED_AT);
     expect(md).toMatchSnapshot();
@@ -191,8 +191,8 @@ describe('parseRequirementSections', () => {
   it('识别混合层级标题并归一化内容', () => {
     const { sections, recognized } = parseRequirementSections(SEVEN_SECTION_DOC);
     expect(recognized).toBe(true);
-    expect(sections['需求背景']).toBe('优化消息加载速度，提升首屏体验。');
-    expect(sections['功能范围']).toBe('消息列表虚拟滚动。');
+    expect(sections['需求背景']).toBe('需求文档超过 3000 字后滚动明显卡顿，影响打磨体验。');
+    expect(sections['功能范围']).toBe('文档预览区按段落虚拟渲染。');
     expect(sections['尚未解决的问题']).toBe('暂无');
   });
 

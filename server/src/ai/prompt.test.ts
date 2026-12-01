@@ -11,11 +11,11 @@ import {
 const project: Project = {
   id: 'p1',
   name: 'AI Task Hub',
-  icon: '💬',
+  icon: '📁',
   color: 'gray',
   description: '需求打磨与任务管理工作台',
-  techStack: 'Vue 2 + Element UI',
-  constraints: '统一组合式 API',
+  techStack: 'React 19 + Hono + SQLite',
+  constraints: '数据仅保存在本地',
   todoSeq: 1,
   createdAt: 0,
   updatedAt: 0,
@@ -25,8 +25,8 @@ const todo: Todo = {
   id: 't1',
   projectId: 'p1',
   number: 1,
-  title: '优化消息加载速度',
-  originalDescription: '会话列表首次加载很慢',
+  title: '优化需求文档渲染性能',
+  originalDescription: '文档超过 3000 字时滚动明显卡顿',
   requirementDoc: '# 需求背景\n已有文档内容',
   requirementStatus: 'polishing',
   executionStatus: 'todo',
@@ -42,13 +42,13 @@ describe('buildSystemPrompt', () => {
   it('携带项目上下文', () => {
     expect(prompt).toContain('AI Task Hub');
     expect(prompt).toContain('需求打磨与任务管理工作台');
-    expect(prompt).toContain('Vue 2 + Element UI');
-    expect(prompt).toContain('统一组合式 API');
+    expect(prompt).toContain('React 19 + Hono + SQLite');
+    expect(prompt).toContain('数据仅保存在本地');
   });
 
   it('携带任务标题与原始描述', () => {
-    expect(prompt).toContain('优化消息加载速度');
-    expect(prompt).toContain('会话列表首次加载很慢');
+    expect(prompt).toContain('优化需求文档渲染性能');
+    expect(prompt).toContain('文档超过 3000 字时滚动明显卡顿');
   });
 
   it('携带当前需求文档', () => {
