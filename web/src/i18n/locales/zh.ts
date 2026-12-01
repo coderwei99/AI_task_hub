@@ -19,7 +19,7 @@ export const zh = {
     settings: '设置',
     open: '打开导航',
     title: '导航',
-    footer: 'v0.1.0 · 本地单机',
+    footer: 'v1.0.0-alpha.1 · 本地单机',
     storageHint: '数据仅保存在本机：{{path}}',
   },
   theme: {

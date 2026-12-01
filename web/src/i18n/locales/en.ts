@@ -21,7 +21,7 @@ export const en: Messages = {
     settings: 'Settings',
     open: 'Open navigation',
     title: 'Navigation',
-    footer: 'v0.1.0 · Local',
+    footer: 'v1.0.0-alpha.1 · Local',
     storageHint: 'Data is stored only on this machine: {{path}}',
   },
   theme: {
