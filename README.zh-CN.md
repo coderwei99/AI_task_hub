@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="web/public/brand/icon.svg" alt="AI Task Hub 项目图标" width="96" height="96" />
+</p>
+
 # AI Task Hub
 
 [English](README.md) · 简体中文

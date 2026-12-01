@@ -19,7 +19,7 @@ const NAV_ITEMS = [
 function Brand() {
   return (
     <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-      <span className="text-lg">🧩</span>
+      <img src="/brand/icon.svg" alt="" width={28} height={28} className="size-7 shrink-0" />
       <span className="font-semibold">AI Task Hub</span>
     </div>
   );
@@ -82,7 +82,7 @@ export default function AppShell() {
         >
           <Menu />
         </Button>
-        <span className="text-lg">🧩</span>
+        <img src="/brand/icon.svg" alt="" width={28} height={28} className="size-7 shrink-0" />
         <span className="font-semibold">AI Task Hub</span>
         <div className="ml-auto flex items-center">
           <LanguageToggle />

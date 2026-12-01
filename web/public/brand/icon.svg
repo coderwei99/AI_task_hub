@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>AI Task Hub</title>
+  <desc>A document-shaped conversation bubble with a mint checkmark and a spark of an idea.</desc>
+  <rect width="512" height="512" rx="112" fill="#132522"/>
+  <path d="M280 128H160C142.327 128 128 142.327 128 160V384L192 336H336C353.673 336 368 321.673 368 304V224" stroke="#F1F8F5" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M192 244L232 284L304 208" stroke="#78E7BE" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M368 96L384 128L416 144L384 160L368 192L352 160L320 144L352 128L368 96Z" fill="#78E7BE"/>
+</svg>
