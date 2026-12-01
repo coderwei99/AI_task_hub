@@ -12,6 +12,18 @@ AI Task Hub is a local workspace for independent developers to refine requiremen
 - Import a Markdown file as a draft, refine it through chat, and compare or restore document versions.
 - Copy or download a task as Markdown, or export all confirmed requirements in a project.
 
+AI Task Hub runs on your machine. There is no hosted service; your projects, chats, and API key stay in a local SQLite database.
+
+## Demo
+
+![Project board with columns for each requirement status](docs/screenshots/board.png)
+
+![Refining a requirement in the chat panel next to its Markdown document](docs/screenshots/chat.png)
+
+<p align="center">
+  <img src="docs/screenshots/settings.png" alt="Configuring an OpenAI-compatible AI provider" width="70%" />
+</p>
+
 ## Quick start
 
 Install Node.js 22 or later and pnpm 10. The repository pins the pnpm version in [package.json](package.json).

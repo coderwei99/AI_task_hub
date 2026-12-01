@@ -12,6 +12,18 @@
 
 > 重要规则：AI 只判断需求是否充分，**永远不会自动确认**。确认权始终在用户手里；已确认的需求一旦被修改，会回到「需重新确认」状态。本产品不执行任何代码。
 
+AI Task Hub 运行在你自己的电脑上，不提供在线托管；项目、对话和 API Key 都保存在本地数据库。
+
+## 界面演示
+
+![按需求状态分列的项目看板](docs/screenshots/board.png)
+
+![在左侧对话框中打磨需求，右侧实时查看 Markdown 文档](docs/screenshots/chat.png)
+
+<p align="center">
+  <img src="docs/screenshots/settings.png" alt="配置兼容 OpenAI 的 AI 模型" width="70%" />
+</p>
+
 ## 目录结构
 
 ```
