@@ -43,7 +43,7 @@ function ColumnShell({
   return (
     <div
       className={cn(
-        'flex min-h-0 flex-col rounded-lg bg-muted/40 p-2 transition-colors',
+        'flex min-h-0 flex-1 flex-col rounded-lg bg-muted/40 p-2 transition-colors',
         isOver && 'bg-accent/60 ring-2 ring-ring/40',
       )}
     >
