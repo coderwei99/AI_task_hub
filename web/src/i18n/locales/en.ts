@@ -88,7 +88,7 @@ export const en: Messages = {
     createTitle: 'New project',
     editTitle: 'Edit project',
     iconAndName: 'Icon & name *',
-    namePlaceholder: 'e.g. Support Bot',
+    namePlaceholder: 'e.g. AI Task Hub',
     description: 'Description',
     techStack: 'Tech stack',
     techStackPlaceholder: 'e.g. Vue 2 + Element UI',
