@@ -179,9 +179,12 @@ test('导入 Markdown 草稿、下载单条及项目文档，并组合筛选任�
       await page.goto(`${url}/tasks`);
       await page.getByRole('searchbox').fill('task-001');
       await expect(page.getByRole('row')).toHaveCount(3);
-      await page.getByLabel('所属项目', { exact: true }).selectOption({ label: '文档项目' });
-      await page.getByLabel('需求状态', { exact: true }).selectOption('pending');
-      await page.getByLabel('执行状态', { exact: true }).selectOption('todo');
+      await page.getByLabel('所属项目', { exact: true }).click();
+      await page.getByRole('option', { name: '文档项目', exact: true }).click();
+      await page.getByLabel('需求状态', { exact: true }).click();
+      await page.getByRole('option', { name: '待打磨', exact: true }).click();
+      await page.getByLabel('执行状态', { exact: true }).click();
+      await page.getByRole('option', { name: '待执行', exact: true }).click();
       await expect(page.getByRole('row')).toHaveCount(2);
       await page.getByRole('searchbox').fill('其他任务');
       await expect(page.getByText('没有匹配的任务。')).toBeVisible();

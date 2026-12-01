@@ -8,7 +8,16 @@ import { ProjectIcon } from '@/components/ProjectIcon';
 import { ExecutionBadge, PriorityBadge, RequirementBadge } from '@/components/badges';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { relativeTime } from '@/lib/format';
+
+const ALL = '__all__';
 
 export default function AllTasksPage() {
   const { t } = useTranslation();
@@ -36,7 +45,6 @@ export default function AllTasksPage() {
         (number !== undefined && task.number === Number(number))),
   );
   const hasFilters = Boolean(query || project || requirement || execution);
-  const filterClass = 'h-9 min-w-0 rounded-md border border-input bg-background px-2 text-sm';
   const pendingCount = all.filter((t) => t.requirementStatus === 'pending').length;
   const confirmedCount = all.filter((t) => t.requirementStatus === 'confirmed').length;
 
@@ -68,45 +76,48 @@ export default function AllTasksPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
-          <select
-            aria-label={t('tasks.colProject')}
-            className={filterClass}
-            value={project}
-            onChange={(event) => setProject(event.target.value)}
+          <Select value={project || ALL} onValueChange={(v) => setProject(v === ALL ? '' : v)}>
+            <SelectTrigger aria-label={t('tasks.colProject')} className="h-9 max-w-64 min-w-0">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t('tasks.allProjects')}</SelectItem>
+              {[...projects].map(([id, name]) => (
+                <SelectItem key={id} value={id}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={requirement || ALL}
+            onValueChange={(v) => setRequirement(v === ALL ? '' : v)}
           >
-            <option value="">{t('tasks.allProjects')}</option>
-            {[...projects].map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={t('tasks.colRequirement')}
-            className={filterClass}
-            value={requirement}
-            onChange={(event) => setRequirement(event.target.value)}
-          >
-            <option value="">{t('tasks.allRequirements')}</option>
-            {REQUIREMENT_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {t(`requirementStatus.${status}`)}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={t('tasks.colExecution')}
-            className={filterClass}
-            value={execution}
-            onChange={(event) => setExecution(event.target.value)}
-          >
-            <option value="">{t('tasks.allExecutions')}</option>
-            {EXECUTION_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {t(`executionStatus.${status}`)}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger aria-label={t('tasks.colRequirement')} className="h-9 min-w-0">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t('tasks.allRequirements')}</SelectItem>
+              {REQUIREMENT_STATUSES.map((status) => (
+                <SelectItem key={status} value={status}>
+                  {t(`requirementStatus.${status}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={execution || ALL} onValueChange={(v) => setExecution(v === ALL ? '' : v)}>
+            <SelectTrigger aria-label={t('tasks.colExecution')} className="h-9 min-w-0">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t('tasks.allExecutions')}</SelectItem>
+              {EXECUTION_STATUSES.map((status) => (
+                <SelectItem key={status} value={status}>
+                  {t(`executionStatus.${status}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {hasFilters && (
             <Button
               variant="ghost"
