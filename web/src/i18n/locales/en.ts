@@ -7,6 +7,7 @@ export const en: Messages = {
     saving: 'Saving…',
     delete: 'Delete',
     edit: 'Edit',
+    more: 'More',
     retry: 'Retry',
     loading: 'Loading…',
     create: 'Create',
@@ -65,6 +66,8 @@ export const en: Messages = {
     pink: 'Pink',
   },
   copy: {
+    copy: 'Copy',
+    copyMarkdown: 'Copy Markdown',
     download: 'Download Markdown',
     downloadFailed: 'Download failed',
     done: 'Copied. Paste it straight into your coding agent.',
@@ -87,6 +90,7 @@ export const en: Messages = {
   projectForm: {
     createTitle: 'New project',
     editTitle: 'Edit project',
+    dialogDesc: 'Fill in the project name, description, tech stack, and shared constraints.',
     iconAndName: 'Icon & name *',
     namePlaceholder: 'e.g. AI Task Hub',
     description: 'Description',
@@ -124,6 +128,7 @@ export const en: Messages = {
     moveFailed: 'Move failed, reverted',
   },
   todoForm: {
+    dialogDesc: 'Enter the task title and description, or import a Markdown document.',
     importMarkdown: 'Import Markdown (optional)',
     removeMarkdown: 'Remove file',
     markdownInvalid: 'Choose an .md or .markdown file.',

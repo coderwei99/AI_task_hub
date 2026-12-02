@@ -6,6 +6,7 @@ import { EXECUTION_STATUSES, REQUIREMENT_STATUSES, type Todo } from '@ai-task-hu
 import { useProject, useTodos, useMoveTodo } from '@/api/hooks';
 import { ApiClientError } from '@/api/client';
 import { BoardColumns } from '@/components/BoardColumns';
+import { PageError } from '@/components/PageError';
 import { ProjectFormDialog } from '@/components/ProjectFormDialog';
 import { ProjectIcon } from '@/components/ProjectIcon';
 import { TodoFormDialog } from '@/components/TodoFormDialog';
@@ -52,23 +53,17 @@ export default function BoardPage() {
   if (error || !project) {
     const isNotFound = error instanceof ApiClientError && error.status === 404;
     return (
-      <div className="flex flex-col items-center gap-3 p-20 text-center">
-        <p className="text-muted-foreground">
-          {isNotFound ? t('board.notFound') : t('board.loadFailed')}
-        </p>
-        <div className="flex items-center gap-2">
-          {!isNotFound && (
-            <Button variant="outline" onClick={() => refetch()}>
-              {t('common.retry')}
-            </Button>
-          )}
+      <PageError
+        message={isNotFound ? t('board.notFound') : t('board.loadFailed')}
+        onRetry={isNotFound ? undefined : () => refetch()}
+        action={
           <Button variant="outline" asChild>
             <Link to="/projects">
               <ArrowLeft /> {t('board.backToProjects')}
             </Link>
           </Button>
-        </div>
-      </div>
+        }
+      />
     );
   }
 
@@ -105,8 +100,10 @@ export default function BoardPage() {
               <h1 className="truncate text-xl font-semibold">{project.name}</h1>
               <Button
                 variant="ghost"
-                size="icon"
-                className="size-7 shrink-0"
+                size="icon-sm"
+                className="shrink-0"
+                aria-label={t('projectForm.editTitle')}
+                title={t('projectForm.editTitle')}
                 onClick={() => setEditOpen(true)}
               >
                 <Pencil />

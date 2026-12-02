@@ -24,6 +24,7 @@ import { ApiClientError } from '@/api/client';
 import { ActivityTimeline } from '@/components/ActivityTimeline';
 import { ChatPanel } from '@/components/ChatPanel';
 import { Markdown } from '@/components/Markdown';
+import { PageError } from '@/components/PageError';
 import { ProjectIcon } from '@/components/ProjectIcon';
 import { RequirementDocPanel } from '@/components/RequirementDocPanel';
 import { RequirementBadge } from '@/components/badges';
@@ -130,23 +131,17 @@ export default function TodoDetailPage() {
   if (error || !todo) {
     const isNotFound = error instanceof ApiClientError && error.status === 404;
     return (
-      <div className="flex flex-col items-center gap-3 p-20 text-center">
-        <p className="text-muted-foreground">
-          {isNotFound ? t('todo.notFound') : t('todo.loadFailed')}
-        </p>
-        <div className="flex items-center gap-2">
-          {!isNotFound && (
-            <Button variant="outline" onClick={() => refetch()}>
-              {t('common.retry')}
-            </Button>
-          )}
+      <PageError
+        message={isNotFound ? t('todo.notFound') : t('todo.loadFailed')}
+        onRetry={isNotFound ? undefined : () => refetch()}
+        action={
           <Button variant="outline" asChild>
             <Link to={`/projects/${projectId}`}>
               <ArrowLeft /> {t('todo.backToBoard')}
             </Link>
           </Button>
-        </div>
-      </div>
+        }
+      />
     );
   }
 
@@ -173,7 +168,7 @@ export default function TodoDetailPage() {
               disabled={exportPending}
               onClick={() => copy(`/todos/${todo.id}/export`)}
             >
-              <Copy /> Copy
+              <Copy /> {t('copy.copy')}
             </Button>
             <Button
               variant="outline"
@@ -196,7 +191,12 @@ export default function TodoDetailPage() {
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-9">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('common.more')}
+                  title={t('common.more')}
+                >
                   <MoreHorizontal />
                 </Button>
               </DropdownMenuTrigger>
@@ -241,7 +241,7 @@ export default function TodoDetailPage() {
                 updateTodo.mutate({ id: todo.id, input: { executionStatus: v as ExecutionStatus } })
               }
             >
-              <SelectTrigger size="sm" className="w-32">
+              <SelectTrigger size="sm" className="w-32" aria-label={t('todo.executionStatus')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -261,7 +261,7 @@ export default function TodoDetailPage() {
                 updateTodo.mutate({ id: todo.id, input: { priority: v as Priority } })
               }
             >
-              <SelectTrigger size="sm" className="w-24">
+              <SelectTrigger size="sm" className="w-24" aria-label={t('todo.priority')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -336,10 +336,7 @@ export default function TodoDetailPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
-              onClick={confirmDelete}
-            >
+            <AlertDialogAction variant="destructive" onClick={confirmDelete}>
               {t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>

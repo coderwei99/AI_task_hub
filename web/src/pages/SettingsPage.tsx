@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Copy, HardDrive, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, Copy, HardDrive, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { aiSettingsSchema, parseWithLocale } from '@ai-task-hub/shared';
@@ -126,7 +126,7 @@ export default function SettingsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Label htmlFor="api-key">API Key</Label>
                 {settings?.hasApiKey ? (
-                  <Badge className="bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">
+                  <Badge className="bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300">
                     <CheckCircle2 aria-hidden="true" />
                     {t('settings.keySaved')}
                   </Badge>
@@ -183,13 +183,7 @@ export default function SettingsPage() {
 
             <div className="flex items-center gap-2">
               <Button variant="outline" onClick={handleTest} disabled={testConnection.isPending}>
-                {testConnection.isPending ? (
-                  <>
-                    <Loader2 className="animate-spin" /> {t('settings.testing')}
-                  </>
-                ) : (
-                  t('settings.test')
-                )}
+                {testConnection.isPending ? t('settings.testing') : t('settings.test')}
               </Button>
               <Button onClick={handleSave} disabled={updateSettings.isPending}>
                 {updateSettings.isPending ? t('common.saving') : t('common.save')}
@@ -243,8 +237,8 @@ function StorageCard() {
               </code>
               <Button
                 variant="ghost"
-                size="icon"
-                className="size-8 shrink-0"
+                size="icon-sm"
+                className="shrink-0"
                 aria-label={t('settings.copyPath')}
                 title={t('settings.copyPath')}
                 onClick={() => copyPath(path)}

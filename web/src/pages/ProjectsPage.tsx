@@ -59,7 +59,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="p-6">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-4 flex items-center justify-between">
         <h1 className="text-xl font-semibold">{t('projects.title')}</h1>
         <Button onClick={openCreate}>
           <Plus /> {t('projects.create')}
@@ -103,8 +103,9 @@ export default function ProjectsPage() {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      size="icon"
-                      className="size-7"
+                      size="icon-sm"
+                      aria-label={t('common.more')}
+                      title={t('common.more')}
                       onClick={(e) => e.stopPropagation()}
                     >
                       <MoreHorizontal />
@@ -148,10 +149,7 @@ export default function ProjectsPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
-              onClick={confirmDelete}
-            >
+            <AlertDialogAction variant="destructive" onClick={confirmDelete}>
               {t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>

@@ -134,7 +134,7 @@ test('生成、确认、对比与导出需求，模型断流后继续编辑和�
       await confirm.getByRole('button', { name: '确认', exact: true }).click();
       await expect(page.getByText('需求已确认，可 Copy 交给 Coding Agent')).toBeVisible();
 
-      await page.getByRole('button', { name: 'Copy', exact: true }).click();
+      await page.getByRole('button', { name: '复制', exact: true }).click();
       await expect
         .poll(() => page.evaluate(() => navigator.clipboard.readText()))
         .toContain(updated);

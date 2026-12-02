@@ -2,7 +2,7 @@ import { ArrowRight, CheckCircle2, FilePlus2, FileText, RefreshCw } from 'lucide
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { Activity, ExecutionStatus, RequirementStatus } from '@ai-task-hub/shared';
-import { relativeTime } from '@/lib/format';
+import { formatDateTime, relativeTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { Markdown } from './Markdown';
 import { DocumentDiff } from './DocumentDiff';
 import { Button } from './ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import {
   Dialog,
   DialogContent,
@@ -129,7 +130,7 @@ export function ActivityTimeline({
                 className={cn(
                   'z-10 flex size-7 shrink-0 items-center justify-center rounded-full border bg-background',
                   highlight
-                    ? 'border-green-300 text-green-600 dark:border-green-500/40 dark:text-green-400'
+                    ? 'border-green-300 text-green-700 dark:border-green-500/40 dark:text-green-400'
                     : 'text-muted-foreground',
                 )}
               >
@@ -178,42 +179,35 @@ export function ActivityTimeline({
           </DialogHeader>
           {selected && (
             <p className="text-xs text-muted-foreground">
-              {new Date(selected.createdAt).toLocaleString()} ·{' '}
+              {formatDateTime(selected.createdAt)} ·{' '}
               {selected.restoredFrom
                 ? t('doc.restoredFrom', { number: selected.restoredFrom })
                 : t(selected.source === 'ai' ? 'activity.sourceAi' : 'activity.sourceUser')}
             </p>
           )}
-          <div className="flex gap-2" role="group" aria-label={t('doc.versionView')}>
-            <Button
-              size="sm"
-              variant={view === 'diff' ? 'secondary' : 'ghost'}
-              aria-pressed={view === 'diff'}
-              onClick={() => setView('diff')}
-            >
-              {t('doc.diff')}
-            </Button>
-            <Button
-              size="sm"
-              variant={view === 'preview' ? 'secondary' : 'ghost'}
-              aria-pressed={view === 'preview'}
-              onClick={() => setView('preview')}
-            >
-              {t('doc.preview')}
-            </Button>
-          </div>
-          <div className="max-h-[55vh] min-w-0 overflow-auto">
-            {view === 'diff' ? (
+          <Tabs
+            value={view}
+            onValueChange={(next) => setView(next as 'diff' | 'preview')}
+            className="min-h-0 gap-2"
+          >
+            <TabsList variant="line">
+              <TabsTrigger value="diff">{t('doc.diff')}</TabsTrigger>
+              <TabsTrigger value="preview">{t('doc.preview')}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="diff" className="max-h-[55vh] min-w-0 overflow-auto">
               <DocumentDiff
                 before={selected?.previousDocument ?? ''}
                 after={selected?.document ?? ''}
               />
-            ) : selected?.document ? (
-              <Markdown content={selected.document} />
-            ) : (
-              <p>{t('doc.emptyDraft')}</p>
-            )}
-          </div>
+            </TabsContent>
+            <TabsContent value="preview" className="max-h-[55vh] min-w-0 overflow-auto">
+              {selected?.document ? (
+                <Markdown content={selected.document} />
+              ) : (
+                <p>{t('doc.emptyDraft')}</p>
+              )}
+            </TabsContent>
+          </Tabs>
           <DialogFooter>
             <Button variant="outline" onClick={() => setSelected(null)}>
               {t('common.cancel')}

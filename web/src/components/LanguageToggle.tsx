@@ -19,8 +19,7 @@ export function LanguageToggle() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
-          className="size-8"
+          size="icon-sm"
           aria-label={t('language.toggle')}
           title={t('language.toggle')}
         >

@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -129,6 +130,7 @@ export function TodoFormDialog({ projectId, open, onOpenChange, onCreated }: Pro
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t('todoForm.title')}</DialogTitle>
+          <DialogDescription className="sr-only">{t('todoForm.dialogDesc')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
@@ -151,9 +153,9 @@ export function TodoFormDialog({ projectId, open, onOpenChange, onCreated }: Pro
             />
           </div>
           <div className="space-y-2">
-            <Label>{t('todoForm.priority')}</Label>
+            <Label htmlFor="todo-priority">{t('todoForm.priority')}</Label>
             <Select value={priority} onValueChange={(v) => setPriority(v as Priority)}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger id="todo-priority" className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -174,6 +176,7 @@ export function TodoFormDialog({ projectId, open, onOpenChange, onCreated }: Pro
               accept=".md,.markdown"
               disabled={readingFile || createTodo.isPending}
               onChange={readMarkdown}
+              className="cursor-pointer file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-sm file:font-medium file:text-secondary-foreground hover:file:bg-secondary/80"
             />
             {markdown && (
               <div className="flex items-center gap-2 text-sm">

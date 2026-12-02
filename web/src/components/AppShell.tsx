@@ -76,7 +76,6 @@ export default function AppShell() {
         <Button
           variant="ghost"
           size="icon"
-          className="size-9"
           aria-label={t('nav.open')}
           onClick={() => setOpen(true)}
         >

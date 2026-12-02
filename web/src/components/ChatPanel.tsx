@@ -291,7 +291,7 @@ function StatusBanner({
   if (status === 'confirmed') {
     return (
       <div className="flex items-center gap-2 border-t bg-muted/40 px-4 py-2 text-sm text-muted-foreground">
-        <Check className="size-4 text-green-600 dark:text-green-400" /> {t('chat.confirmedBanner')}
+        <Check className="size-4 text-green-700 dark:text-green-400" /> {t('chat.confirmedBanner')}
       </div>
     );
   }

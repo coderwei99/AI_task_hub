@@ -1,5 +1,6 @@
 import { formatTodoNumber, type Todo } from '@ai-task-hub/shared';
 import { Copy } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { ExecutionBadge, PriorityBadge, RequirementBadge } from '@/components/badges';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function TodoCard({ todo, view, onClick }: Props) {
+  const { t } = useTranslation();
   const { copy, isPending } = useMarkdownExport();
   return (
     <Card
@@ -26,9 +28,9 @@ export function TodoCard({ todo, view, onClick }: Props) {
           <span>{relativeTime(todo.updatedAt)}</span>
           <Button
             variant="ghost"
-            size="icon"
-            className="size-6"
-            title="Copy Markdown"
+            size="icon-xs"
+            aria-label={t('copy.copyMarkdown')}
+            title={t('copy.copyMarkdown')}
             disabled={isPending}
             onClick={(e) => {
               e.stopPropagation();

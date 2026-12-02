@@ -22,7 +22,7 @@ test('project description length does not move board actions', async ({ page }) 
         const positions = [];
         for (const project of projects) {
           await page.goto(`${url}/projects/${project.id}`);
-          const actions = ['Copy 项目', '下载 Markdown', '新建 Todo'].map((name) =>
+          const actions = ['复制项目', '下载 Markdown', '新建 Todo'].map((name) =>
             page.getByRole('button', { name, exact: true }),
           );
           const boxes = [];

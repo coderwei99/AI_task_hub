@@ -6,6 +6,7 @@ import { useTasks } from '@/api/hooks';
 import { PageError } from '@/components/PageError';
 import { ProjectIcon } from '@/components/ProjectIcon';
 import { ExecutionBadge, PriorityBadge, RequirementBadge } from '@/components/badges';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -55,15 +56,9 @@ export default function AllTasksPage() {
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-full bg-muted px-3 py-1">
-          {t('tasks.countAll', { count: all.length })}
-        </span>
-        <span className="rounded-full bg-muted px-3 py-1">
-          {t('tasks.countPending', { count: pendingCount })}
-        </span>
-        <span className="rounded-full bg-muted px-3 py-1">
-          {t('tasks.countConfirmed', { count: confirmedCount })}
-        </span>
+        <Badge variant="secondary">{t('tasks.countAll', { count: all.length })}</Badge>
+        <Badge variant="secondary">{t('tasks.countPending', { count: pendingCount })}</Badge>
+        <Badge variant="secondary">{t('tasks.countConfirmed', { count: confirmedCount })}</Badge>
       </div>
 
       {all.length > 0 && (
@@ -147,10 +142,10 @@ export default function AllTasksPage() {
       ) : filtered.length === 0 ? (
         <p className="py-16 text-center text-sm text-muted-foreground">{t('tasks.noMatches')}</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/50 text-left text-xs text-muted-foreground">
+              <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <th className="px-4 py-2.5 font-medium">{t('tasks.colTask')}</th>
                 <th className="px-4 py-2.5 font-medium">{t('tasks.colProject')}</th>
                 <th className="px-4 py-2.5 font-medium">{t('tasks.colRequirement')}</th>

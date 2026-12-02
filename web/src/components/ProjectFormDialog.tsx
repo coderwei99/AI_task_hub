@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -89,6 +90,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: Props) {
           <DialogTitle>
             {isEdit ? t('projectForm.editTitle') : t('projectForm.createTitle')}
           </DialogTitle>
+          <DialogDescription className="sr-only">{t('projectForm.dialogDesc')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
