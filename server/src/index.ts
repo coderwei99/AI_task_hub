@@ -37,7 +37,7 @@ app.onError((err, c) => {
 runMigrations();
 recoverInterruptedChats();
 
-app.get('/api/health', (c) => c.json({ ok: true, version: '1.0.0-alpha.1', db: dbPath }));
+app.get('/api/health', (c) => c.json({ ok: true, version: '1.0.0-alpha.2', db: dbPath }));
 
 app.route('/api/projects', projectRoutes);
 app.route('/api/projects', projectTodoRoutes);
