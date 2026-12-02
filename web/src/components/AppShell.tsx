@@ -89,7 +89,7 @@ export default function AppShell() {
         </div>
       </div>
 
-      <aside className="hidden w-60 shrink-0 flex-col border-r bg-muted/30 md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r bg-muted/30 md:flex">
         <Brand />
         <NavLinks />
         <div className="flex items-center justify-between border-t py-2 pr-2 pl-3 text-xs text-muted-foreground">
